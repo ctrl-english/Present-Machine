@@ -16,7 +16,7 @@ Le tout est complété par un **Mémo des règles** (present simple vs present c
 
 ## 📤 Rapport des résultats
 
-Après avoir joué à toutes les épreuves, l'élève peut envoyer son rapport (scores, étoiles, prénom, classe) à son professeur par e-mail via le service gratuit FormSubmit. L'adresse du destinataire se règle dans `REPORT_CONFIG.teacherEmail` (voir ci-dessous).
+Après avoir joué à toutes les épreuves, l'élève peut envoyer son rapport (scores, étoiles, prénom, classe) : la ligne arrive automatiquement dans l'onglet de cette machine du tableur Google « Rapports des machines ». L'adresse du déploiement se règle dans `REPORT_CONFIG.sheetUrl`, la clé de la machine dans `REPORT_CONFIG.machine` (voir ci-dessous).
 
 ## ▶️ Utilisation
 
@@ -31,15 +31,16 @@ Tout le contenu pédagogique se trouve dans les blocs de données au début de `
 - `MEMORY_DATA` : les 5 paires du mémoire
 - `SCRAMBLE_DATA` : les 5 phrases à reconstituer
 - `FILL_DATA` : les 8 phrases de la machine à écrire
-- `REPORT_CONFIG.teacherEmail` : l'adresse e-mail qui reçoit les rapports
+- `REPORT_CONFIG.sheetUrl` : l'adresse du déploiement Apps Script qui écrit les rapports dans le tableur
+- `REPORT_CONFIG.machine` : la clé de cette application (onglet du tableur)
 
-Au tout premier envoi d'un rapport, FormSubmit envoie un e-mail d'activation à cette adresse : cliquer sur le lien qu'il contient pour activer la réception.
+L'onglet de chaque machine est créé automatiquement dans le tableur au premier envoi : rien à préparer.
 
 ## 🔧 Technique
 
 - Un seul fichier HTML (structure, styles et moteur de jeu inclus), aucun framework ni dépendance externe
 - Stockage local du navigateur pour les records et le joueur
-- Envoi du rapport via FormSubmit (gratuit, sans inscription)
+- Envoi du rapport vers Google Sheets (Apps Script attaché au tableur « Rapports des machines »)
 
 ## 📄 Licence
 

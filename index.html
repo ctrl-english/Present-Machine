@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Version 2026-11-17 : premiere version, sur le modele nettoyee de The Future Machine, adaptee aux presents (simple et continuous, sans present perfect) -->
-<!-- Version 2026-11-28 : compteur de session corrigé (un essai compte), mémoire simplifiée à 5 paires, 3 étoiles à 10 coups -->
+<!-- Version 2026-11-28 : compteur de session corrigé (un essai compte), mémoire simplifiée à 5 paires, 3 étoiles à 10 coups, rapport envoyé vers Google Sheets -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -264,13 +264,14 @@ const FILL_DATA = [
   { start:"Hurry up! The shop ", end:"!", options:["closes", "is closing"], correct:1 }
 ];
 
-/* ⭐ MODIFIEZ VOTRE EXERCICE ICI (rapport par e-mail) ⭐
-   Service : FormSubmit (gratuit, sans inscription, sans limite d'envois).
-   1. Indiquez ci-dessous votre adresse e-mail : c'est elle qui recevra les rapports.
-   2. Au tout premier envoi, FormSubmit vous enverra un e-mail d'activation :
-      cliquez sur le lien qu'il contient pour activer la réception des rapports. */
+/* ⭐ Envoi du rapport vers Google Sheets ⭐
+   sheetUrl : adresse du déploiement Apps Script attaché au tableur
+   « Rapports des machines » (la même pour les cinq applications).
+   machine  : clé de cette application ; le script du tableur range
+   la ligne dans l'onglet correspondant (créé au premier envoi). */
 const REPORT_CONFIG = {
-  teacherEmail: "v-ctrl+prof@murena.io"
+  sheetUrl: "https://script.google.com/macros/s/AKfycby1YPrjXERzE83tcsYarNdJY9nzvGoCi9zbF8bVMyKiX_GQyE3VB5zJEevVFTAdbChO/exec",
+  machine: "present"
 };
 
 /* ================== Moteur des jeux (ne rien modifier en principe) ================== */
@@ -973,7 +974,7 @@ function renderWelcome(){
   classe.addEventListener("keydown", function(e){ if(e.key === "Enter") go(); });
 }
 
-/* ---------- Rapport et envoi par e-mail (FormSubmit) ---------- */
+/* ---------- Rapport et envoi vers Google Sheets ---------- */
 function buildReport(){
   const d = new Date();
   const dateStr = d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -991,30 +992,29 @@ function buildReport(){
   lines.push("Total : " + total + " / " + (GAMES.length * 3) + " étoiles");
   const head = "Rapport The Present Machine (les présents en anglais)"
     + "\nÉtudiant : " + student.name + (student.classe ? " · Classe : " + student.classe : "")
-    + "\nDate : " + dateStr
-    + (REPORT_CONFIG.teacherEmail ? "\nDestinataire : " + REPORT_CONFIG.teacherEmail : "");
+    + "\nDate : " + dateStr;
   return { dateStr: dateStr, total: total, text: head + "\n\n" + lines.join("\n") + "\n" };
 }
 
 function sendReport(){
   const report = buildReport();
-  if(!REPORT_CONFIG.teacherEmail){
+  if(!REPORT_CONFIG.sheetUrl){
     showReportDialog("⚠️", "Envoi non configuré",
-      "L\'adresse e-mail du professeur n\'est pas encore renseignée dans le fichier. Tu peux copier le rapport ci-dessous et le transmettre manuellement.",
+      "L\'adresse du tableur du professeur n\'est pas encore renseignée dans le fichier. Tu peux copier le rapport ci-dessous et le transmettre manuellement.",
       report.text);
     return;
   }
   if(typeof location !== "undefined" && String(location.protocol) === "file:"){
     showReportDialog("📋", "Envoi impossible depuis un fichier local",
-      "Le service d\'envoi refuse les pages ouvertes comme fichiers. Pour envoyer ton rapport, ouvre l\'application depuis l\'adresse en ligne donnée par ton professeur. En attendant, tu peux copier ton rapport ci-dessous.",
+      "Pour envoyer ton rapport, ouvre l\'application depuis l\'adresse en ligne donnée par ton professeur. En attendant, tu peux copier ton rapport ci-dessous.",
       report.text);
     return;
   }
-  fetch("https://formsubmit.co/ajax/" + REPORT_CONFIG.teacherEmail, {
+  fetch(REPORT_CONFIG.sheetUrl, {
     method: "POST",
-    headers: { "Accept": "application/json", "Content-Type": "application/json" },
+    headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({
-      _subject: "The Present Machine : rapport de " + student.name,
+      machine: REPORT_CONFIG.machine,
       etudiant: student.name,
       classe: student.classe || "",
       date: report.dateStr,
