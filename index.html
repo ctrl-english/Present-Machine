@@ -3,6 +3,7 @@
 <!-- Version 2026-11-28 : compteur de session corrigé (un essai compte), mémoire simplifiée à 5 paires, 3 étoiles à 10 coups, rapport envoyé vers Google Sheets -->
 <!-- Version 2026-11-28 : espace d'aération ajouté entre le bouton d'envoi et son texte d'indice -->
 <!-- Version 2026-11-28 : clé secrète ajoutée à l'envoi du rapport (l'écriture dans le tableur refuse les envois sans clé) -->
+<!-- Version 2026-11-28 : espace sous le bouton d'envoi rendu effectif (règle .sendbox .clue prioritaire sur .sendbox p) -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -132,7 +133,8 @@ main{ max-width:1020px; margin:0 auto; padding:10px 18px 70px; }
 .fill-row input:focus{ outline:none; border-color:var(--accent); }
 .fill-row input.good{ border-color:var(--good); background:rgba(52,211,153,.1); }
 .fill-row input.bad{ border-color:var(--bad); background:rgba(251,113,133,.12); }
-.clue{ color:var(--muted); font-size:.85rem; margin-top:10px; }
+.clue{ color:var(--muted); font-size:.85rem; }
+.sendbox .clue{ margin-top:12px; }
 
 /* fiche de règles */
 .memo-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
