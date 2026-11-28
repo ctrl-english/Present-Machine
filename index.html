@@ -2,6 +2,7 @@
 <!-- Version 2026-11-17 : premiere version, sur le modele nettoyee de The Future Machine, adaptee aux presents (simple et continuous, sans present perfect) -->
 <!-- Version 2026-11-28 : compteur de session corrigé (un essai compte), mémoire simplifiée à 5 paires, 3 étoiles à 10 coups, rapport envoyé vers Google Sheets -->
 <!-- Version 2026-11-28 : espace d'aération ajouté entre le bouton d'envoi et son texte d'indice -->
+<!-- Version 2026-11-28 : clé secrète ajoutée à l'envoi du rapport (l'écriture dans le tableur refuse les envois sans clé) -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -267,12 +268,15 @@ const FILL_DATA = [
 
 /* ⭐ Envoi du rapport vers Google Sheets ⭐
    sheetUrl : adresse du déploiement Apps Script attaché au tableur
-   « Rapports des machines » (la même pour les cinq applications).
+   « Rapports des machines » (la même pour les six applications).
    machine  : clé de cette application ; le script du tableur range
-   la ligne dans l'onglet correspondant (créé au premier envoi). */
+   la ligne dans l'onglet correspondant (créé au premier envoi).
+   cle      : clé secrète partagée avec le script du tableur ; un envoi
+   sans la bonne clé est refusé. */
 const REPORT_CONFIG = {
   sheetUrl: "https://script.google.com/macros/s/AKfycby1YPrjXERzE83tcsYarNdJY9nzvGoCi9zbF8bVMyKiX_GQyE3VB5zJEevVFTAdbChO/exec",
-  machine: "present"
+  machine: "present",
+  cle: "CTRL-MACHINES-119B8CBC"
 };
 
 /* ================== Moteur des jeux (ne rien modifier en principe) ================== */
@@ -1015,6 +1019,7 @@ function sendReport(){
     method: "POST",
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({
+      cle: REPORT_CONFIG.cle,
       machine: REPORT_CONFIG.machine,
       etudiant: student.name,
       classe: student.classe || "",
