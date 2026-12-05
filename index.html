@@ -4,6 +4,7 @@
 <!-- Version 2026-11-28 : espace d'aération ajouté entre le bouton d'envoi et son texte d'indice -->
 <!-- Version 2026-11-28 : clé secrète ajoutée à l'envoi du rapport (l'écriture dans le tableur refuse les envois sans clé) -->
 <!-- Version 2026-11-28 : espace sous le bouton d'envoi rendu effectif (règle .sendbox .clue prioritaire sur .sendbox p) -->
+<!-- Version 2026-12-05 : jeu des mots mélangés, bouton « Help me! » (3 fois par phrase) qui met en surbrillance le prochain mot -->
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -119,6 +120,9 @@ main{ max-width:1020px; margin:0 auto; padding:10px 18px 70px; }
 .chip{ font:inherit; background:#232858; border:1px solid var(--line); color:var(--txt); padding:7px 13px; border-radius:999px; cursor:pointer; font-size:.95rem; }
 .chip:hover{ border-color:var(--accent); }
 .chip.sel{ border-color:var(--accent); background:#2a2f66; box-shadow:0 0 0 2px rgba(139,124,246,.35); }
+.chip.help-hint{ border-color:var(--accent); background:#2a2f66; box-shadow:0 0 0 3px rgba(139,124,246,.4); animation:helpPulse 1.1s ease-in-out infinite; }
+@keyframes helpPulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(139,124,246,.4); } 50%{ box-shadow:0 0 0 8px rgba(139,124,246,.12); } }
+#sc-help{ margin-right:10px; }
 .chip.good{ border-color:var(--good); background:rgba(52,211,153,.12); cursor:default; }
 .chip.bad{ border-color:var(--bad); background:rgba(251,113,133,.14); }
 .chip:disabled{ cursor:default; }
@@ -728,16 +732,18 @@ function renderScramble(){
   lastGame = renderScramble;
   const sentences = SCRAMBLE_DATA.slice();
   let sIdx = 0, totalMistakes = 0, attemptMistakes = 0;
-  let answer = [], bank = [];
+  let answer = [], bank = [], solution = [];
+  let helpLeft = 3, helpActive = false;
   main.innerHTML = '<section class="screen">'
     + '<button class="back" id="sc-back">← Menu</button>'
     + '<h2>🔀 Mélange des mots</h2>'
-    + '<p class="rules">Clique les mots dans le bon ordre pour reconstruire la phrase. Clique un mot déjà placé pour le retirer.</p>'
+    + '<p class="rules">Clique les mots dans le bon ordre pour reconstruire la phrase. Clique un mot déjà placé pour le retirer. Trois aides par phrase : « Help me! » met en surbrillance le prochain mot.</p>'
     + '<div class="quiz-top"><span id="sc-count"></span><span id="sc-score">Erreurs : 0</span></div>'
     + '<div class="answer-line" id="sc-answer"></div>'
     + '<div class="bank" id="sc-bank"></div>'
     + '<div class="hint hidden" id="sc-hint"></div>'
     + '<div class="feedback" id="sc-fb"></div>'
+    + '<button class="btn ghost" id="sc-help">💡 Help me! (3)</button>'
     + '<button class="btn primary" id="sc-check">Vérifier</button>'
     + '</section>';
   main.querySelector("#sc-back").addEventListener("click", renderMenu);
@@ -746,6 +752,17 @@ function renderScramble(){
   const hint = main.querySelector("#sc-hint");
   const fb = main.querySelector("#sc-fb");
   const btnCheck = main.querySelector("#sc-check");
+  const btnHelp = main.querySelector("#sc-help");
+  function paintHelp(){
+    btnHelp.textContent = helpLeft > 0 ? "💡 Help me! (" + helpLeft + ")" : "💡 Aide épuisée";
+    btnHelp.disabled = helpLeft <= 0;
+  }
+  btnHelp.addEventListener("click", function(){
+    if(helpLeft <= 0 || answer.length >= solution.length) return;
+    helpLeft--; helpActive = true;
+    paintHelp(); paint();
+    tone(700, .06, "sine", .08);
+  });
 
   function loadSentence(){
     const s = sentences[sIdx];
@@ -753,6 +770,9 @@ function renderScramble(){
     do { bank = shuffle(words); } while(bank.join(" ") === s && words.length > 1);
     answer = [];
     attemptMistakes = 0;
+    helpLeft = 3; helpActive = false;
+    solution = words;
+    paintHelp();
     hint.classList.add("hidden");
     hint.textContent = "";
     fb.textContent = "";
@@ -769,17 +789,24 @@ function renderScramble(){
       b.addEventListener("click", function(){ answer.splice(i, 1); bank.push(w); paint(); });
       line.appendChild(b);
     });
+    const chips = [];
     bank.forEach(function(w, i){
       const b = document.createElement("button");
       b.className = "chip";
       b.textContent = w;
       b.addEventListener("click", function(){
+        if(helpActive && w !== solution[answer.length]){ helpActive = false; }
         bank.splice(i, 1); answer.push(w);
         tone(500, .05, "sine", .07);
         paint();
       });
+      chips.push(b);
       bankEl.appendChild(b);
     });
+    if(helpActive && answer.length < solution.length){
+      const hi = bank.indexOf(solution[answer.length]);
+      if(hi !== -1) chips[hi].classList.add("help-hint");
+    }
   }
   btnCheck.addEventListener("click", function(){
     sessionAttempts.scramble = true;
